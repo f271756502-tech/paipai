@@ -31,19 +31,47 @@ footer{margin-top:auto;padding-top:30px;font-size:12px;color:#c49ab0;text-align:
 <div class="card">
 <h2>顾客版</h2>
 <p>选项目、挑座位、在线预约，到店出示核销码即可。拼豆不限时周内19.9元/人，周末24.9元/人。</p>
-<a class="btn" href="paipai-customer.apk.b64" data-apk="paipai-customer.apk" onclick="return dl(this)">安卓下载 · 顾客版</a>
+<a class="btn" id="btn-customer" href="#" data-b64="paipai-customer.apk.b64" data-apk="paipai-customer.apk" data-label="安卓下载 · 顾客版">准备下载中…</a>
 <div class="meta">Android 安装包 · 约218KB</div>
 </div>
 
 <div class="card">
 <h2>店长版</h2>
 <p>店员专用：查看全部预约、座位占用、到店核销，与顾客版全网同步。</p>
-<a class="btn manager" href="paipai-manager.apk.b64" data-apk="paipai-manager.apk" onclick="return dl(this)">安卓下载 · 店长版</a>
+<a class="btn manager" id="btn-manager" href="#" data-b64="paipai-manager.apk.b64" data-apk="paipai-manager.apk" data-label="安卓下载 · 店长版">准备下载中…</a>
 <div class="meta">Android 安装包 · 约218KB</div>
 </div>
 
 <footer>派派手作官方下载页<br>安装时如提示未知来源，请允许后继续安装</footer>
 <script>
-async function dl(a){a.textContent='下载中…';try{const t=await (await fetch(a.href)).text();const bin=atob(t.trim());const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));const l=document.createElement('a');l.href=url;l.download=a.dataset.apk;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);a.textContent='安卓下载 · '+(a.dataset.apk.includes('manager')?'店长版':'顾客版');}catch(e){a.textContent='下载失败，点重试';}return false;}
+var CDN='https://cdn.jsdelivr.net/gh/f271756502-tech/paipai@main/';
+async function prep(a){
+  a.removeAttribute('download');a.href='#';
+  var urls=[CDN+a.dataset.b64,a.dataset.b64];
+  for(var k=0;k<urls.length;k++){
+    try{
+      var r=await fetch(urls[k],{cache:'no-cache'});if(!r.ok)throw 0;
+      var t=(await r.text()).trim();var bin=atob(t);
+      var bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      if(bytes[0]!==0x50||bytes[1]!==0x4b)throw 0;
+      a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+      a.download=a.dataset.apk;a.textContent=a.dataset.label;return;
+    }catch(e){}
+  }
+  a.textContent='加载失败，点我重试';
+}
+document.querySelectorAll('.btn').forEach(function(a){
+  a.addEventListener('click',function(e){
+    if(!a.download){e.preventDefault();a.textContent='准备下载中…';prep(a);}
+  });
+  prep(a);
+});
+if(/MicroMessenger/i.test(navigator.userAgent)){
+  var d=document.createElement('div');
+  d.style.cssText='background:#fff3cd;color:#8a6d00;border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:18px;max-width:420px;width:100%;text-align:center';
+  d.textContent='微信里不能直接下载：点右上角 … → 在浏览器打开，再点下载';
+  document.querySelector('.card').before(d);
+}
 </script></body>
 </html>
